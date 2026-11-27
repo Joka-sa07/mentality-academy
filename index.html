@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MENTALITY Academy - نظام الإدارة المتكامل</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo & Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Montserrat:ital,wght@0,800;0,900;1,700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        brand: ['Montserrat', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#18181b',
+                            900: '#09090b',
+                            950: '#000000',
+                        },
+                        brandred: {
+                            500: '#ef4444',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(90deg, #09090b 0%, #09090b 50%, #dc2626 50%, #dc2626 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            position: relative;
+        }
+        /* Split Mentality Coach's Watermark Overlay */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: 
+                radial-gradient(circle at 25% 50%, rgba(220, 38, 38, 0.14) 0%, transparent 55%),
+                radial-gradient(circle at 75% 50%, rgba(0, 0, 0, 0.28) 0%, transparent 55%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #18181b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #dc2626;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #b91c1c;
+        }
+        /* Football Pitch Styling */
+        .football-pitch {
+            background: repeating-linear-gradient(
+                0deg,
+                #15803d,
+                #15803d 10%,
+                #166534 10%,
+                #166534 20%
+            );
+            border: 3px solid rgba(255, 255, 255, 0.85);
+            box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.35);
+        }
+        .pitch-line-center {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.8);
+            transform: translateY(-50%);
+        }
+        .pitch-circle-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 90px;
+            height: 90px;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .pitch-box-top {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 46%;
+            height: 15%;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            border-top: none;
+            transform: translateX(-50%);
+            border-bottom-left-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+        .pitch-box-bottom {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 46%;
+            height: 15%;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            border-bottom: none;
+            transform: translateX(-50%);
+            border-top-left-radius: 12px;
+            border-top-right-radius: 12px;
+        }
+        .player-marker {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .player-marker:hover {
+            transform: translate(-50%, -50%) scale(1.12) !important;
+            z-index: 20;
+        }
+        /* Print Styles */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            body {
+                background: white !important;
+            }
+            body::before {
+                display: none !important;
+            }
+            main {
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased overflow-x-hidden">
+
+    <!-- Subtle Fixed Brand Watermark Matching Logo Image -->
+    <div class="fixed inset-0 pointer-events-none flex flex-col items-center justify-center z-0 select-none opacity-25 no-print" dir="ltr">
+        <div class="font-brand font-black text-6xl sm:text-8xl md:text-9xl tracking-tight leading-none">
+            <span class="text-red-600">Ment</span><span class="text-black">ality</span>
+        </div>
+        <div class="font-brand italic font-bold text-3xl sm:text-5xl md:text-6xl tracking-wide -mt-1 sm:-mt-2">
+            <span class="text-red-600">Coa</span><span class="text-black">ch's</span>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 no-print"></div>
+
+    <!-- Custom Confirm Modal (Replacing window.confirm) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="flex items-center gap-3 text-amber-600 mb-3">
+                <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 id="confirm-title" class="text-lg font-bold text-slate-900">تأكيد الإجراء</h3>
+            </div>
+            <p id="confirm-message" class="text-slate-600 text-sm mb-6 leading-relaxed">هل أنت متأكد من تنفيذ هذا الإجراء؟</p>
+            <div class="flex justify-end gap-3">
+                <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">إلغاء</button>
+                <button id="confirm-ok-btn" class="px-5 py-2 rounded-xl text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 shadow-sm transition">تأكيد</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Header -->
+    <header class="lg:hidden bg-black text-white p-4 flex items-center justify-between sticky top-0 z-30 shadow-md border-b border-red-600/40 no-print">
+        <div class="flex items-center gap-3">
+            <!-- Split Black/Red Brand Badge -->
+            <div class="w-10 h-10 rounded-xl overflow-hidden flex shadow-lg border border-red-600/50 shrink-0">
+    <div class="flex min-h-screen relative z-10">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed inset-y-0 right-0 z-40 w-72 bg-black/95 backdrop-blur-md text-white transform translate-x-full lg:translate-x-0 lg:static lg:inset-auto transition-transform duration-300 ease-in-out flex flex-col justify-between shadow-2xl border-l border-zinc-800 no-print">
+            <div>
+                <h1 class="font-brand font-black text-base tracking-wider leading-tight">
+                    <span class="text-white">MENTAL</span><span class="text-red-500">ITY</span>
+                </h1>
+                <span class="text-[11px] text-zinc-400 font-semibold">Mentality Coach's</span>
+            </div>
+        </div>
+        <button id="mobile-menu-btn" class="p-2.5 rounded-xl bg-zinc-900 text-slate-200 hover:text-white border border-zinc-800">
+            <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+    </header>
+
+    <div class="flex min-h-screen">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="fixed inset-y-0 right-0 z-40 w-72 bg-black text-white transform translate-x-full lg:translate-x-0 lg:static lg:inset-auto transition-transform duration-300 ease-in-out flex flex-col justify-between shadow-2xl border-l border-zinc-800 no-print">
+            <div>
+                <!-- Brand Logo (Inspired by Mentality Coach's Split Logo) -->
+                <div class="p-5 border-b border-zinc-800/90 flex items-center justify-between">
+                    <div class="flex items-center gap-3 w-full">
+                        <div class="w-full rounded-2xl overflow-hidden border border-zinc-800 shadow-lg relative flex flex-col items-center justify-center py-3.5 px-3" style="background: linear-gradient(90deg, #09090b 50%, #dc2626 50%);">
+                            <div class="font-brand font-black text-xl tracking-tight leading-none select-none" dir="ltr">
+                                <span class="text-red-600">Ment</span><span class="text-black">ality</span>
+                            </div>
+                            <div class="font-brand italic font-bold text-xs tracking-wide mt-0.5 select-none" dir="ltr">
+                                <span class="text-red-500">Coa</span><span class="text-black">ch's</span>
+                            </div>
+                        </div>
+                    </div>
+                    <button id="close-sidebar-btn" class="lg:hidden text-slate-400 hover:text-white p-2 mr-2">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Navigation Menu -->
+                <nav class="p-4 space-y-1.5" id="main-nav">
+                    <button data-tab="dashboard" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-bold transition-all bg-red-600 text-white shadow-md shadow-red-950/60">
+                        <i class="fa-solid fa-chart-pie w-5 text-center text-base"></i>
+                        <span>لوحة التحكم</span>
+                    </button>
+                    <button data-tab="players" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-bold text-zinc-300 hover:bg-zinc-900 hover:text-white transition-all">
+                        <i class="fa-solid fa-users w-5 text-center text-base"></i>
+                        <span>تسجيل اللاعبين</span>
+                    </button>
+                    <button data-tab="attendance" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-bold text-zinc-300 hover:bg-zinc-900 hover:text-white transition-all">
+                        <i class="fa-solid fa-clipboard-user w-5 text-center text-base"></i>
+                        <span>الحضور والغياب</span>
+                    </button>
+                    <button data-tab="subscriptions" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-bold text-zinc-300 hover:bg-zinc-900 hover:text-white transition-all">
+                        <i class="fa-solid fa-credit-card w-5 text-center text-base"></i>
+                        <span>الاشتراكات والمدفوعات</span>
+                    </button>
+                    <button data-tab="tactics" class="nav-btn w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-bold text-zinc-300 hover:bg-zinc-900 hover:text-white transition-all">
+                        <i class="fa-solid fa-chalkboard-user w-5 text-center text-base"></i>
+                        <span>الخطة التدريبية والتكتيك</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Sidebar Footer -->
+            <div class="p-4 m-4 rounded-2xl bg-zinc-900/90 border border-zinc-800">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-9 h-9 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+                        <i class="fa-brands fa-whatsapp text-lg"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-white">أكاديمية MENTALITY</p>
+                        <p class="text-[11px] text-zinc-400">واتساب أولياء الأمور مفعل</p>
+                    </div>
+                </div>
+                <button onclick="resetDemoData()" class="w-full py-2 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-300 font-semibold transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-broom"></i>
+                    <span>تفريغ جميع البيانات</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Sidebar Backdrop for Mobile -->
+        <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden backdrop-blur-xs"></div>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-full overflow-x-hidden relative z-10">
+            
+            <!-- Top Bar (Desktop) -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 bg-white/95 backdrop-blur-md p-4 sm:px-6 rounded-2xl shadow-lg border border-white/20 no-print">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-md bg-black text-red-500 font-brand font-black text-xs tracking-wider">MENTALITY</span>
+                        <h2 id="page-title" class="text-xl sm:text-2xl font-extrabold text-navy-900">لوحة التحكم الرئيسية</h2>
+                    </div>
+                    <p id="page-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">نظرة شاملة على نشاط أكاديمية MENTALITY، الحضور، وحالة الاشتراكات</p>
+                </div>
+                <div class="flex items-center gap-3 self-end sm:self-auto">
+                    <div class="hidden md:flex items-center gap-2 bg-slate-100 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600">
+                        <i class="fa-regular fa-calendar text-red-600"></i>
+                        <span id="current-date-display"></span>
+                    </div>
+                    <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-black hover:bg-zinc-800 text-white text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-print text-red-500"></i>
+                        <span>طباعة تقرير</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ========================================== -->
+            <!-- 1. DASHBOARD SECTION                       -->
+            <!-- ========================================== -->
+            <section id="tab-dashboard" class="tab-content space-y-6">
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+                    <!-- Total Players -->
+                    <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex items-center justify-between hover:shadow-md transition">
+                        <div>
+                            <p class="text-xs font-bold text-slate-500 mb-1">إجمالي اللاعبين المسجلين</p>
+                            <h3 id="stat-total-players" class="text-3xl font-black text-navy-900">0</h3>
+                            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full mt-2">
+                                <i class="fa-solid fa-arrow-up"></i> نشط بالأكاديمية
+                            </span>
+                        </div>
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                    </div>
+
+                    <!-- Today's Attendance -->
+                    <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex items-center justify-between hover:shadow-md transition">
+                        <div>
+                            <p class="text-xs font-bold text-slate-500 mb-1">الحضور اليوم</p>
+                            <h3 id="stat-attendance-today" class="text-3xl font-black text-navy-900">0%</h3>
+                            <p id="stat-attendance-count" class="text-[11px] font-semibold text-slate-500 mt-2">0 حاضر من أصل 0</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-2xl">
+                            <i class="fa-solid fa-clipboard-check"></i>
+                        </div>
+                    </div>
+
+                    <!-- Active Subscriptions -->
+                    <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex items-center justify-between hover:shadow-md transition">
+                        <div>
+                            <p class="text-xs font-bold text-slate-500 mb-1">الاشتراكات السارية</p>
+                            <h3 id="stat-active-subs" class="text-3xl font-black text-emerald-600">0</h3>
+                            <p class="text-[11px] font-semibold text-slate-500 mt-2">مدفوعة ومنتظمة</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                    </div>
+
+                    <!-- Expiring / Overdue Subscriptions -->
+                    <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex items-center justify-between hover:shadow-md transition">
+                        <div>
+                            <p class="text-xs font-bold text-slate-500 mb-1">اشتراكات منتهية / قريبة</p>
+                            <h3 id="stat-alert-subs" class="text-3xl font-black text-rose-600">0</h3>
+                            <p class="text-[11px] font-semibold text-rose-500 mt-2">تحتاج تذكير واتساب</p>
+                        </div>
+                        <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl">
+                            <i class="fa-solid fa-bell"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions & Alerts Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Quick Actions -->
+                    <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-200/70">
+                        <h3 class="text-base font-extrabold text-navy-900 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-bolt text-red-600"></i>
+                            <span>إجراءات سريعة</span>
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
+                            <button onclick="switchTab('players'); openPlayerModal();" class="p-3.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm flex items-center justify-between transition shadow-sm">
+                                <span class="flex items-center gap-2.5"><i class="fa-solid fa-user-plus"></i> تسجيل لاعب جديد</span>
+                                <i class="fa-solid fa-arrow-left text-xs"></i>
+                            </button>
+                            <button onclick="switchTab('attendance')" class="p-3.5 rounded-xl bg-black hover:bg-zinc-800 text-white font-bold text-sm flex items-center justify-between transition shadow-sm">
+                                <span class="flex items-center gap-2.5"><i class="fa-solid fa-clipboard-user text-red-500"></i> تسجيل حضور التمرين</span>
+                                <i class="fa-solid fa-arrow-left text-xs"></i>
+                            </button>
+                            <button onclick="switchTab('attendance')" class="p-3.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-sm flex items-center justify-between transition shadow-sm">
+                                <span class="flex items-center gap-2.5"><i class="fa-solid fa-clipboard-user"></i> تسجيل حضور التمرين</span>
+                                <i class="fa-solid fa-arrow-left text-xs"></i>
+                            </button>
+                            <button onclick="switchTab('subscriptions')" class="p-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-bold text-sm flex items-center justify-between transition">
+                                <span class="flex items-center gap-2.5"><i class="fa-solid fa-file-invoice-dollar text-emerald-600"></i> متابعة الاشتراكات</span>
+                                <i class="fa-solid fa-arrow-left text-xs"></i>
+                            </button>
+                            <button onclick="switchTab('tactics')" class="p-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-bold text-sm flex items-center justify-between transition">
+                                <span class="flex items-center gap-2.5"><i class="fa-solid fa-chess-board text-blue-600"></i> إعداد التشكيل والخطة</span>
+                                <i class="fa-solid fa-arrow-left text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Urgent Subscription Reminders (WhatsApp) -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl p-6 shadow-xs border border-slate-200/70">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-base font-extrabold text-navy-900 flex items-center gap-2">
+                                <i class="fa-brands fa-whatsapp text-emerald-500 text-lg"></i>
+                                <span>تنبيهات الاشتراكات وتواصل أولياء الأمور</span>
+                            </h3>
+                            <span class="text-xs font-bold text-slate-400">إرسال بضغطة زر</span>
+                        </div>
+                        <div id="dashboard-alerts-list" class="space-y-3 max-h-72 overflow-y-auto pr-1">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Age Groups Distribution -->
+                <div class="bg-white rounded-2xl p-6 shadow-xs border border-slate-200/70">
+                    <h3 class="text-base font-extrabold text-navy-900 mb-4">توزيع اللاعبين حسب الفئات العمرية (المواليد)</h3>
+                    <div id="age-groups-summary" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 2. PLAYERS REGISTRATION & DIRECTORY        -->
+            <!-- ========================================== -->
+            <section id="tab-players" class="tab-content hidden space-y-6">
+                <!-- Controls & Search Bar -->
+                <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 no-print">
+                    <div class="flex flex-col sm:flex-row gap-3 flex-1">
+                        <!-- Search -->
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="player-search" placeholder="ابحث باسم اللاعب، ولي الأمر، أو رقم الواتساب..." class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20">
+                        </div>
+                        <!-- Filter Age -->
+                        <select id="player-filter-age" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 bg-white focus:outline-none focus:border-emerald-500">
+                            <option value="all">جميع المواليد</option>
+                            <option value="2007">مواليد 2007</option>
+                            <option value="2008">مواليد 2008</option>
+                            <option value="2009">مواليد 2009</option>
+                            <option value="2010">مواليد 2010</option>
+                            <option value="2011">مواليد 2011</option>
+                            <option value="2012">مواليد 2012</option>
+                            <option value="2013">مواليد 2013</option>
+                            <option value="2014">مواليد 2014</option>
+                            <option value="2015">مواليد 2015</option>
+                            <option value="2016">مواليد 2016</option>
+                            <option value="2017">مواليد 2017</option>
+                            <option value="2018">مواليد 2018</option>
+                            <option value="2019">مواليد 2019</option>
+                            <option value="2020">مواليد 2020</option>
+                            <option value="2021">مواليد 2021</option>
+                            <option value="2022">مواليد 2022</option>
+                            <option value="2023">مواليد 2023</option>
+                            <option value="2024">مواليد 2024</option>
+                            <option value="2025">مواليد 2025</option>
+                            <option value="2026">مواليد 2026</option>
+                            <option value="2027">مواليد 2027</option>
+                        </select>
+                        <!-- Filter Position -->
+                        <select id="player-filter-pos" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 bg-white focus:outline-none focus:border-emerald-500">
+                            <option value="all">جميع المراكز</option>
+                            <option value="حارس مرمى">حارس مرمى</option>
+                            <option value="مدافع">مدافع</option>
+                            <option value="خط وسط">خط وسط</option>
+                            <option value="مهاجم">مهاجم</option>
+                        </select>
+                    </div>
+                    <button onclick="openPlayerModal()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition shrink-0">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>إضافة لاعب جديد</span>
+                    </button>
+                    <button onclick="openPrintByCategoryModal()" class="px-5 py-2.5 rounded-xl bg-black hover:bg-zinc-800 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition shrink-0">
+                        <i class="fa-solid fa-print text-red-500"></i>
+                        <span>طباعة كشف حسب الفئة</span>
+                    </button>
+                </div>
+
+                <!-- Bulk Actions & Delete All Toolbar -->
+                <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70 flex flex-wrap items-center justify-between gap-3 no-print">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 transition">
+                            <input type="checkbox" id="select-all-players" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                            <span class="text-xs font-bold text-navy-900">تحديد الكل</span>
+                        </label>
+                        <button id="bulk-delete-btn" onclick="deleteSelectedPlayers()" class="hidden px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition items-center gap-2 shadow-xs">
+                            <i class="fa-solid fa-trash-can"></i>
+                            <span>حذف المحدد (<span id="selected-count">0</span>)</span>
+                        </button>
+                    </div>
+                    <button onclick="deleteAllPlayers()" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 text-xs font-bold transition flex items-center gap-2">
+                        <i class="fa-solid fa-user-xmark"></i>
+                        <span>مسح جميع اللاعبين</span>
+                    </button>
+                </div>
+
+                <!-- Players Grid / Table -->
+                <div class="bg-white rounded-2xl shadow-xs border border-slate-200/70 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-navy-900 text-white text-xs uppercase">
+                                    <th class="py-4 px-4 font-bold text-center w-12 no-print">
+                                        <i class="fa-solid fa-check-double text-slate-400"></i>
+                                    </th>
+                                    <th class="py-4 px-5 font-bold">اللاعب</th>
+                                    <th class="py-4 px-4 font-bold">المواليد / الفئة</th>
+                                    <th class="py-4 px-4 font-bold">المركز</th>
+                                    <th class="py-4 px-4 font-bold">ولي الأمر</th>
+                                    <th class="py-4 px-4 font-bold">واتساب ولي الأمر</th>
+                                    <th class="py-4 px-4 font-bold">حالة الاشتراك</th>
+                                    <th class="py-4 px-5 font-bold text-center no-print">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="players-table-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="players-empty-state" class="hidden p-12 text-center">
+                        <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center text-2xl mx-auto mb-3">
+                            <i class="fa-solid fa-user-slash"></i>
+                        </div>
+                        <h4 class="text-base font-bold text-slate-700">لا يوجد لاعبين مطابقين للبحث</h4>
+                        <p class="text-xs text-slate-500 mt-1">جرب تغيير خيارات البحث أو أضف لاعباً جديداً للأكاديمية</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 3. ATTENDANCE TRACKER                      -->
+            <!-- ========================================== -->
+            <section id="tab-attendance" class="tab-content hidden space-y-6">
+                <!-- Filter & Summary Header -->
+                <div class="bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">تاريخ التمرين</label>
+                            <input type="date" id="attendance-date" class="w-full sm:w-auto px-4 py-2 rounded-xl border border-slate-200 text-sm font-bold text-navy-900 focus:outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">الفئة العمرية / الفريق</label>
+                            <select id="attendance-age-filter" class="w-full sm:w-auto px-4 py-2 rounded-xl border border-slate-200 text-sm font-bold text-navy-900 bg-white focus:outline-none focus:border-emerald-500">
+                                <option value="all">جميع الفرق (كل المواليد)</option>
+                                <option value="2007">فريق مواليد 2007</option>
+                                <option value="2008">فريق مواليد 2008</option>
+                                <option value="2009">فريق مواليد 2009</option>
+                                <option value="2010">فريق مواليد 2010</option>
+                                <option value="2011">فريق مواليد 2011</option>
+                                <option value="2012">فريق مواليد 2012</option>
+                                <option value="2013">فريق مواليد 2013</option>
+                                <option value="2014">فريق مواليد 2014</option>
+                                <option value="2015">فريق مواليد 2015</option>
+                                <option value="2016">فريق مواليد 2016</option>
+                                <option value="2017">فريق مواليد 2017</option>
+                                <option value="2018">فريق مواليد 2018</option>
+                                <option value="2019">فريق مواليد 2019</option>
+                                <option value="2020">فريق مواليد 2020</option>
+                                <option value="2021">فريق مواليد 2021</option>
+                                <option value="2022">فريق مواليد 2022</option>
+                                <option value="2023">فريق مواليد 2023</option>
+                                <option value="2024">فريق مواليد 2024</option>
+                                <option value="2025">فريق مواليد 2025</option>
+                                <option value="2026">فريق مواليد 2026</option>
+                                <option value="2027">فريق مواليد 2027</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Attendance Quick Stats Pill -->
+                    <div class="flex flex-wrap items-center gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                        <div class="px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                            حاضر: <span id="att-present-count">0</span>
+                        </div>
+                        <div class="px-3 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-extrabold">
+                            متأخر: <span id="att-late-count">0</span>
+                        </div>
+                        <div class="px-3 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-extrabold">
+                            غائب: <span id="att-absent-count">0</span>
+                        </div>
+                        <div class="px-3 py-1 rounded-lg bg-navy-900 text-white text-xs font-extrabold">
+                            النسبة: <span id="att-percentage">0%</span>
+                        </div>
+                        <button onclick="markAllPresent()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition no-print">
+                            تحضير الكل
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Attendance List -->
+                <div id="attendance-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Populated dynamically -->
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 4. SUBSCRIPTIONS & BILLING                 -->
+            <!-- ========================================== -->
+            <section id="tab-subscriptions" class="tab-content hidden space-y-6">
+                <!-- Filter Tabs -->
+                <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70 flex flex-wrap items-center justify-between gap-4 no-print">
+                    <div class="flex flex-wrap gap-2" id="sub-filter-buttons">
+                        <button data-subfilter="all" class="sub-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-navy-900 text-white transition">الكل</button>
+                        <button data-subfilter="مدفوع" class="sub-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">مدفوع (ساري)</button>
+                        <button data-subfilter="قريب الانتهاء" class="sub-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">قريب الانتهاء</button>
+                        <button data-subfilter="متأخر" class="sub-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">متأخر / منتهي</button>
+                    </div>
+                    <div class="text-xs font-bold text-slate-500">
+                        إجمالي التحصيل الشهري المتوقع: <span id="total-revenue-display" class="text-emerald-600 text-sm font-black">0 ج.م</span>
+                    </div>
+                </div>
+
+                <!-- Subscriptions Table -->
+                <div class="bg-white rounded-2xl shadow-xs border border-slate-200/70 overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-navy-900 text-white text-xs">
+                                    <th class="py-4 px-5 font-bold">اللاعب</th>
+                                    <th class="py-4 px-4 font-bold">نوع الباقة</th>
+                                    <th class="py-4 px-4 font-bold">تاريخ البداية</th>
+                                    <th class="py-4 px-4 font-bold">تاريخ الانتهاء</th>
+                                    <th class="py-4 px-4 font-bold">المبلغ</th>
+                                    <th class="py-4 px-4 font-bold">الحالة</th>
+                                    <th class="py-4 px-5 font-bold text-center no-print">إجراءات السداد والتذكير</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subscriptions-table-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- 5. TRAINING PLAN & TACTICAL BOARD          -->
+            <!-- ========================================== -->
+            <section id="tab-tactics" class="tab-content hidden space-y-6">
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+                    <!-- Tactical Pitch Card -->
+                    <div class="xl:col-span-7 bg-white/95 backdrop-blur-md rounded-2xl p-6 shadow-lg border border-white/20">
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+                            <div>
+                                <h3 class="text-base font-extrabold text-navy-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-futbol text-red-600"></i>
+                                    <span>ملعب الخماسي التكتيكي (5 ضد 5)</span>
+                                </h3>
+                                <p class="text-xs text-slate-500">اختر خطة الخماسي واضغط على أي مركز لتعيين لاعب</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="text-xs font-bold text-slate-600">خطة الخماسي:</label>
+                                <select id="formation-select" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-extrabold text-navy-900 bg-slate-50 focus:outline-none focus:border-red-500">
+                                    <option value="1-2-1">1 - 2 - 1 (دايموند / معين)</option>
+                                    <option value="2-2">2 - 2 (مربع متوازن)</option>
+                                    <option value="3-1">3 - 1 (هجومي / Pivot)</option>
+                                    <option value="4-0">4 - 0 (تحرك حر وسريع)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Pitch Canvas -->
+                        <div class="relative w-full aspect-[3/4] sm:aspect-[4/3] max-h-[540px] rounded-2xl overflow-hidden football-pitch select-none mx-auto" id="tactical-pitch">
+                            <div class="pitch-line-center"></div>
+                            <div class="pitch-circle-center"></div>
+                            <div class="pitch-box-top"></div>
+                            <div class="pitch-box-bottom"></div>
+                            <!-- Player nodes injected here -->
+                            <div id="pitch-players-layer" class="absolute inset-0"></div>
+                        </div>
+
+                        <!-- Tactical Notes -->
+                        <div class="mt-4">
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">ملاحظات المدرب وتعليمات المباراة:</label>
+                            <div class="flex gap-2">
+                                <textarea id="tactical-notes" rows="2" placeholder="اكتب تعليمات الضغط العالي، الكرات الثابتة، أو أدوار اللاعبين..." class="w-full p-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500"></textarea>
+                                <button onclick="saveTacticalState()" class="px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shrink-0 transition">
+                                    حفظ الخطة
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Weekly Training Schedule (5 Cols) -->
+                    <div class="xl:col-span-5 bg-white rounded-2xl p-5 shadow-xs border border-slate-200/70 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <div>
+                                    <h3 class="text-base font-extrabold text-navy-900 flex items-center gap-2">
+                                        <i class="fa-solid fa-calendar-days text-blue-600"></i>
+                                        <span>جدول التمارين الأسبوعي</span>
+                                    </h3>
+                                    <p class="text-xs text-slate-500">مواعيد التدريب والتركيز الفني لكل فئة</p>
+                                </div>
+                                <button onclick="openScheduleModal()" class="px-3 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold transition flex items-center gap-1.5 no-print">
+                                    <i class="fa-solid fa-plus"></i>
+                                    <span>إضافة موعد</span>
+                                </button>
+                            </div>
+
+                            <div id="training-schedule-list" class="space-y-3 max-h-[540px] overflow-y-auto pr-1">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+                            <span>يمكنك تعديل أو حذف أي حصة تدريبية</span>
+                            <button onclick="shareScheduleWhatsApp()" class="text-emerald-600 hover:text-emerald-700 font-bold flex items-center gap-1">
+                                <i class="fa-brands fa-whatsapp text-base"></i>
+                                <span>مشاركة الجدول</span>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODALS                                     -->
+    <!-- ========================================== -->
+
+    <!-- Add/Edit Player Modal -->
+    <div id="player-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+                <h3 id="player-modal-title" class="text-lg font-extrabold text-navy-900">تسجيل لاعب جديد</h3>
+                <button onclick="closePlayerModal()" class="text-slate-400 hover:text-slate-600 p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="player-form" class="space-y-4">
+                <input type="hidden" id="player-id">
+                
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">اسم اللاعب بالكامل *</label>
+                    <input type="text" id="player-name" required placeholder="مثال: ياسين أحمد محمود" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">سنة الميلاد (الفئة العمرية) *</label>
+                        <select id="player-birthYear" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-emerald-500">
+                            <option value="2007">مواليد 2007</option>
+                            <option value="2008">مواليد 2008</option>
+                            <option value="2009">مواليد 2009</option>
+                            <option value="2010">مواليد 2010</option>
+                            <option value="2011">مواليد 2011</option>
+                            <option value="2012">مواليد 2012</option>
+                            <option value="2013">مواليد 2013</option>
+                            <option value="2014" selected>مواليد 2014</option>
+                            <option value="2015">مواليد 2015</option>
+                            <option value="2016">مواليد 2016</option>
+                            <option value="2017">مواليد 2017</option>
+                            <option value="2018">مواليد 2018</option>
+                            <option value="2019">مواليد 2019</option>
+                            <option value="2020">مواليد 2020</option>
+                            <option value="2021">مواليد 2021</option>
+                            <option value="2022">مواليد 2022</option>
+                            <option value="2023">مواليد 2023</option>
+                            <option value="2024">مواليد 2024</option>
+                            <option value="2025">مواليد 2025</option>
+                            <option value="2026">مواليد 2026</option>
+                            <option value="2027">مواليد 2027</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">مركز اللعب (خماسي) *</label>
+                        <select id="player-position" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:border-emerald-500">
+                            <option value="حارس مرمى">حارس مرمى (GK)</option>
+                            <option value="مدافع خلفي (Fixo)">مدافع خلفي (Fixo)</option>
+                            <option value="جناح (Ala)" selected>جناح (Ala)</option>
+                            <option value="مهاجم صريح (Pivot)">مهاجم صريح (Pivot)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">اسم ولي الأمر *</label>
+                        <input type="text" id="player-parentName" required placeholder="مثال: أ. أحمد محمود" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">رقم واتساب ولي الأمر *</label>
+                        <input type="tel" id="player-whatsapp" required dir="ltr" placeholder="+201001234567" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm text-left focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-3">
+                    <h4 class="text-xs font-extrabold text-navy-900">بيانات الاشتراك المبدئي</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">نوع الاشتراك</label>
+                            <select id="player-subPlan" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white font-semibold">
+                                <option value="شهري">شهري (500 ج.م)</option>
+                                <option value="ربع سنوي">ربع سنوي (1350 ج.م)</option>
+                                <option value="نصف سنوي">نصف سنوي (2500 ج.م)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">المبلغ (ج.م)</label>
+                            <input type="number" id="player-subAmount" value="500" required class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs font-bold">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">حالة السداد</label>
+                            <select id="player-subStatus" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white font-semibold">
+                                <option value="مدفوع">مدفوع</option>
+                                <option value="قريب الانتهاء">قريب الانتهاء</option>
+                                <option value="متأخر">متأخر</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">تاريخ البداية</label>
+                            <input type="date" id="player-subStart" required class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 mb-1">تاريخ الانتهاء</label>
+                            <input type="date" id="player-subEnd" required class="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closePlayerModal()" class="px-5 py-2.5 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">إلغاء</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition">حفظ البيانات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Assign Player to Pitch Position Modal -->
+    <div id="assign-pitch-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="text-base font-extrabold text-navy-900">تعيين لاعب في المركز: <span id="target-pos-label" class="text-emerald-600"></span></h3>
+                <button onclick="closeAssignModal()" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="assign-players-list" class="space-y-2 max-h-64 overflow-y-auto">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Training Schedule Modal -->
+    <div id="schedule-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="text-lg font-extrabold text-navy-900">إضافة حصة تدريبية</h3>
+                <button onclick="closeScheduleModal()" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="schedule-form" class="space-y-4">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">اليوم</label>
+                        <select id="sched-day" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white font-semibold">
+                            <option value="السبت">السبت</option>
+                            <option value="الأحد">الأحد</option>
+                            <option value="الإثنين">الإثنين</option>
+                            <option value="الثلاثاء">الثلاثاء</option>
+                            <option value="الأربعاء">الأربعاء</option>
+                            <option value="الخميس">الخميس</option>
+                            <option value="الجمعة">الجمعة</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الموعد</label>
+                        <input type="text" id="sched-time" required placeholder="مثال: 05:00 م - 06:30 م" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الفئة العمرية</label>
+                        <select id="sched-age" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white font-semibold">
+                            <option value="مواليد 2010 - 2012">مواليد 2010 - 2012</option>
+                            <option value="مواليد 2014">مواليد 2014</option>
+                            <option value="مواليد 2016 - 2018">مواليد 2016 - 2018</option>
+                            <option value="جميع الفئات">جميع الفئات</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">التركيز التدريبي</label>
+                        <select id="sched-focus" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm bg-white font-semibold">
+                            <option value="مهارات أساسية وتحكم">مهارات أساسية وتحكم</option>
+                            <option value="لياقة بدنية وسرعات">لياقة بدنية وسرعات</option>
+                            <option value="تكتيك وتمركز">تكتيك وتمركز</option>
+                            <option value="تقسيمة ومباراة ودية">تقسيمة ومباراة ودية</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeScheduleModal()" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 bg-slate-100">إلغاء</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700">إضافة للجدول</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Print Players By Age Category Modal -->
+    <div id="print-category-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                <h3 class="text-lg font-extrabold text-navy-900 flex items-center gap-2">
+                    <i class="fa-solid fa-print text-red-600"></i>
+                    <span>طباعة كشف أسماء اللاعبين</span>
+                </h3>
+                <button onclick="closePrintByCategoryModal()" class="text-slate-400 hover:text-slate-600">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">اختر الفئة العمرية (المواليد) للطباعة:</label>
+                    <select id="print-category-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-navy-900 bg-slate-50 focus:outline-none focus:border-red-500">
+                        <option value="grouped">طباعة جميع الفئات (كل فئة في كشف مستقل)</option>
+                        <option value="2007">مواليد 2007</option>
+                        <option value="2008">مواليد 2008</option>
+                        <option value="2009">مواليد 2009</option>
+                        <option value="2010">مواليد 2010</option>
+                        <option value="2011">مواليد 2011</option>
+                        <option value="2012">مواليد 2012</option>
+                        <option value="2013">مواليد 2013</option>
+                        <option value="2014">مواليد 2014</option>
+                        <option value="2015">مواليد 2015</option>
+                        <option value="2016">مواليد 2016</option>
+                        <option value="2017">مواليد 2017</option>
+                        <option value="2018">مواليد 2018</option>
+                        <option value="2019">مواليد 2019</option>
+                        <option value="2020">مواليد 2020</option>
+                        <option value="2021">مواليد 2021</option>
+                        <option value="2022">مواليد 2022</option>
+                        <option value="2023">مواليد 2023</option>
+                        <option value="2024">مواليد 2024</option>
+                        <option value="2025">مواليد 2025</option>
+                        <option value="2026">مواليد 2026</option>
+                        <option value="2027">مواليد 2027</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                    <input type="checkbox" id="print-include-attendance-cols" checked class="w-4 h-4 rounded text-red-600 focus:ring-red-500">
+                    <label for="print-include-attendance-cols" class="text-xs font-bold text-slate-700 cursor-pointer">إضافة خانات فارغة للتوقيع / تحضير التمرين الورقي</label>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closePrintByCategoryModal()" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">إلغاء</button>
+                    <button type="button" onclick="executePrintByCategory()" class="px-5 py-2.5 rounded-xl text-sm font-bold text-white bg-red-600 hover:bg-red-700 flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-print"></i>
+                        <span>معاينة وطباعة الكشف</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dedicated Print Sheet Area (Visible Only When Printing Category Roster) -->
+    <div id="category-print-sheet" class="hidden"></div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC               -->
+    <!-- ========================================== -->
+    <script>
+        // --- 1. STATE MANAGEMENT & LOCAL STORAGE ---
+        const STORAGE_KEY = 'mentality_futsal_academy_v1';
+
+        const defaultState = {
+            players: [],
+            attendance: {},
+            tactics: {
+                formation: '1-2-1',
+                positions: {},
+                notes: ''
+            },
+            schedule: []
+        };
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return JSON.parse(JSON.stringify(defaultState));
+                const parsed = JSON.parse(raw);
+                return {
+                    players: Array.isArray(parsed.players) ? parsed.players : [],
+                    attendance: parsed.attendance && typeof parsed.attendance === 'object' ? parsed.attendance : {},
+                    tactics: parsed.tactics && typeof parsed.tactics === 'object' ? {
+                        formation: parsed.tactics.formation || '1-2-1',
+                        positions: parsed.tactics.positions || {},
+                        notes: parsed.tactics.notes || ''
+                    } : JSON.parse(JSON.stringify(defaultState.tactics)),
+                    schedule: Array.isArray(parsed.schedule) ? parsed.schedule : []
+                };
+            } catch (e) {
+                return JSON.parse(JSON.stringify(defaultState));
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error('Error saving state:', e);
+            }
+        }
+
+        let appState = loadState();
+        let selectedPlayerIds = new Set();
+        let currentSubFilter = 'all';
+        let activeAssignSlot = null;
+
+        function getTodayISO() {
+            const d = new Date();
+            const offset = d.getTimezoneOffset() * 60000;
+            return new Date(d.getTime() - offset).toISOString().split('T')[0];
+        }
+
+        function resetDemoData() {
+            showConfirm(
+                'تفريغ جميع البيانات',
+                'هل أنت متأكد من مسح جميع اللاعبين وسجلات الحضور والاشتراكات والبدء من جديد؟ لا يمكن التراجع عن هذا الإجراء.',
+                () => {
+                    appState = JSON.parse(JSON.stringify(defaultState));
+                    selectedPlayerIds.clear();
+                    saveState();
+                    refreshAllViews();
+                    showToast('تم تفريغ جميع البيانات بنجاح', 'success');
+                }
+            );
+        }
+
+        // --- PRINT PLAYERS BY AGE CATEGORY ---
+        function openPrintByCategoryModal() {
+            if (!appState.players || appState.players.length === 0) {
+                showToast('لا يوجد لاعبين مسجلين للطباعة حالياً', 'warning');
+                return;
+            }
+            const currentAgeFilter = document.getElementById('player-filter-age')?.value;
+            const selectEl = document.getElementById('print-category-select');
+            if (currentAgeFilter && currentAgeFilter !== 'all') {
+                selectEl.value = currentAgeFilter;
+            } else {
+                selectEl.value = 'grouped';
+            }
+            const modal = document.getElementById('print-category-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePrintByCategoryModal() {
+            const modal = document.getElementById('print-category-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function executePrintByCategory() {
+            const selectedCat = document.getElementById('print-category-select').value;
+            const includeSignCols = document.getElementById('print-include-attendance-cols').checked;
+            const printSheet = document.getElementById('category-print-sheet');
+            const mainWrapper = document.querySelector('.flex.min-h-screen');
+
+            let groupedPlayers = {};
+            if (selectedCat === 'grouped') {
+                appState.players.forEach(p => {
+                    const yr = String(p.birthYear || 'غير محدد');
+                    if (!groupedPlayers[yr]) groupedPlayers[yr] = [];
+                    groupedPlayers[yr].push(p);
+                });
+            } else {
+                const filtered = appState.players.filter(p => String(p.birthYear) === String(selectedCat));
+                if (filtered.length === 0) {
+                    showToast(`لا يوجد لاعبين مسجلين في فئة مواليد ${selectedCat}`, 'warning');
+                    return;
+                }
+                groupedPlayers[selectedCat] = filtered;
+            }
+
+            const sortedYears = Object.keys(groupedPlayers).sort((a, b) => Number(a) - Number(b));
+            const todayFormatted = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            let html = `
+                <div dir="rtl" class="p-6 bg-white text-black font-cairo">
+                    <div class="flex items-center justify-between border-b-4 border-black pb-4 mb-6">
+                        <div>
+                            <h1 class="text-2xl font-black tracking-wide">أكاديمية MENTALITY لكرة القدم الخماسية</h1>
+                            <p class="text-sm font-bold text-zinc-700 mt-1">كشف أسماء اللاعبين المسجلين حسب الفئة العمرية</p>
+                        </div>
+                        <div class="text-left">
+                            <span class="inline-block px-3 py-1 bg-black text-white font-brand font-black text-sm rounded">MENTALITY COACH'S</span>
+                            <p class="text-xs font-bold text-zinc-600 mt-1">تاريخ الطباعة: ${todayFormatted}</p>
+                        </div>
+                    </div>
+            `;
+
+            sortedYears.forEach((year, idx) => {
+                const list = groupedPlayers[year];
+                html += `
+                    <div class="${idx > 0 ? 'mt-8 pt-4 border-t-2 border-dashed border-zinc-400' : ''}" style="page-break-inside: avoid;">
+                        <div class="flex items-center justify-between bg-zinc-900 text-white px-4 py-2.5 rounded-t-lg">
+                            <h2 class="text-base font-extrabold">الفئة العمرية: مواليد ${year}</h2>
+                            <span class="text-xs font-bold bg-red-600 px-3 py-0.5 rounded-full">عدد اللاعبين: ${list.length}</span>
+                        </div>
+                        <table class="w-full border-collapse border border-zinc-400 text-xs text-right">
+                            <thead>
+                                <tr class="bg-zinc-200 text-black font-extrabold">
+                                    <th class="border border-zinc-400 py-2 px-2 text-center w-10">#</th>
+                                    <th class="border border-zinc-400 py-2 px-3">اسم اللاعب بالكامل</th>
+                                    <th class="border border-zinc-400 py-2 px-2 text-center">المركز</th>
+                                    <th class="border border-zinc-400 py-2 px-3">ولي الأمر</th>
+                                    <th class="border border-zinc-400 py-2 px-2 text-center">رقم الواتساب</th>
+                                    <th class="border border-zinc-400 py-2 px-2 text-center">الاشتراك</th>
+                                    ${includeSignCols ? `
+                                        <th class="border border-zinc-400 py-2 px-2 text-center w-12">ح1</th>
+                                        <th class="border border-zinc-400 py-2 px-2 text-center w-12">ح2</th>
+                                        <th class="border border-zinc-400 py-2 px-2 text-center w-12">ح3</th>
+                                        <th class="border border-zinc-400 py-2 px-2 text-center w-12">ح4</th>
+                                    ` : ''}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${list.map((p, i) => `
+                                    <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-zinc-50'}">
+                                        <td class="border border-zinc-400 py-2 px-2 text-center font-bold">${i + 1}</td>
+                                        <td class="border border-zinc-400 py-2 px-3 font-bold">${p.name}</td>
+                                        <td class="border border-zinc-400 py-2 px-2 text-center">${p.position || '-'}</td>
+                                        <td class="border border-zinc-400 py-2 px-3">${p.parentName || '-'}</td>
+                                        <td class="border border-zinc-400 py-2 px-2 text-center" dir="ltr">${p.whatsapp || '-'}</td>
+                                        <td class="border border-zinc-400 py-2 px-2 text-center font-bold">${p.subStatus || '-'}</td>
+                                        ${includeSignCols ? `
+                                            <td class="border border-zinc-400 py-2 px-2"></td>
+                                            <td class="border border-zinc-400 py-2 px-2"></td>
+                                            <td class="border border-zinc-400 py-2 px-2"></td>
+                                            <td class="border border-zinc-400 py-2 px-2"></td>
+                                        ` : ''}
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            });
+
+            html += `</div>`;
+
+            closePrintByCategoryModal();
+            printSheet.innerHTML = html;
+            printSheet.classList.remove('hidden');
+            if (mainWrapper) mainWrapper.classList.add('hidden');
+
+            setTimeout(() => {
+                window.print();
+                printSheet.classList.add('hidden');
+                if (mainWrapper) mainWrapper.classList.remove('hidden');
+            }, 150);
+        }
+
+        // --- 2. UI HELPERS (TOAST, CONFIRM MODAL, WHATSAPP) ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                warning: 'bg-amber-600 text-white',
+                error: 'bg-rose-600 text-white',
+                info: 'bg-zinc-900 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                warning: 'fa-triangle-exclamation',
+                error: 'fa-circle-xmark',
+                info: 'fa-circle-info'
+            };
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-xs sm:text-sm font-bold transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function showConfirm(title, message, onConfirm) {
+            const modal = document.getElementById('confirm-modal');
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const cancelBtn = document.getElementById('confirm-cancel-btn');
+            const okBtn = document.getElementById('confirm-ok-btn');
+
+            const cleanup = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                cancelBtn.onclick = null;
+                okBtn.onclick = null;
+            };
+
+            cancelBtn.onclick = cleanup;
+            okBtn.onclick = () => {
+                cleanup();
+                if (typeof onConfirm === 'function') onConfirm();
+            };
+        }
+
+        function openWhatsApp(phone, text) {
+            const cleanPhone = String(phone || '').replace(/[^\d]/g, '');
+            if (!cleanPhone) {
+                showToast('رقم الواتساب غير صالح', 'error');
+                return;
+            }
+            const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+
+        // --- 3. NAVIGATION & TABS ---
+        const tabMeta = {
+            dashboard: {
+                title: 'لوحة التحكم الرئيسية',
+                subtitle: 'نظرة شاملة على نشاط أكاديمية MENTALITY، الحضور، وحالة الاشتراكات'
+            },
+            players: {
+                title: 'تسجيل وإدارة اللاعبين',
+                subtitle: 'إضافة وتعديل بيانات لاعبي الخماسي وأرقام واتساب أولياء الأمور'
+            },
+            attendance: {
+                title: 'الحضور والغياب اليومي',
+                subtitle: 'تحضير اللاعبين وإرسال إشعارات فورية لولي الأمر عبر واتساب'
+            },
+            subscriptions: {
+                title: 'الاشتراكات والمدفوعات',
+                subtitle: 'متابعة الباقات الشهرية وتجديد الاشتراكات وإرسال تذكيرات السداد'
+            },
+            tactics: {
+                title: 'الخطة التدريبية وتكتيك الخماسي',
+                subtitle: 'توزيع التشكيل (5 ضد 5) وإدارة جدول الحصص التدريبية الأسبوعي'
+            }
+        };
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+            const activeSec = document.getElementById(`tab-${tabId}`);
+            if (activeSec) activeSec.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = 'nav-btn w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-bold transition-all bg-red-600 text-white shadow-md shadow-red-950/60';
+                } else {
+                    btn.className = 'nav-btn w-full flex items-center gap-3.5 px-4 py-3.5 rounded-xl text-sm font-bold text-zinc-300 hover:bg-zinc-900 hover:text-white transition-all';
+                }
+            });
+
+            if (tabMeta[tabId]) {
+                document.getElementById('page-title').textContent = tabMeta[tabId].title;
+                document.getElementById('page-subtitle').textContent = tabMeta[tabId].subtitle;
+            }
+
+            // Close mobile sidebar if open
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (sidebar && !sidebar.classList.contains('translate-x-full') && window.innerWidth < 1024) {
+                sidebar.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+            }
+
+            refreshAllViews();
+        }
+
+        // --- 4. DASHBOARD RENDERING ---
+        function renderDashboard() {
+            const totalPlayers = appState.players.length;
+            document.getElementById('stat-total-players').textContent = totalPlayers;
+
+            const today = getTodayISO();
+            const todayAtt = appState.attendance[today] || {};
+            let presentCount = 0;
+            appState.players.forEach(p => {
+                if (todayAtt[p.id] === 'حاضر' || todayAtt[p.id] === 'متأخر') presentCount++;
+            });
+            const attPct = totalPlayers > 0 ? Math.round((presentCount / totalPlayers) * 100) : 0;
+            document.getElementById('stat-attendance-today').textContent = `${attPct}%`;
+            document.getElementById('stat-attendance-count').textContent = `${presentCount} حاضر من أصل ${totalPlayers}`;
+
+            const activeSubs = appState.players.filter(p => p.subStatus === 'مدفوع').length;
+            const alertSubs = appState.players.filter(p => p.subStatus === 'قريب الانتهاء' || p.subStatus === 'متأخر');
+            document.getElementById('stat-active-subs').textContent = activeSubs;
+            document.getElementById('stat-alert-subs').textContent = alertSubs.length;
+
+            // Alerts List
+            const alertsContainer = document.getElementById('dashboard-alerts-list');
+            if (alertSubs.length === 0) {
+                alertsContainer.innerHTML = `
+                    <div class="p-8 text-center rounded-xl bg-slate-50 border border-slate-100">
+                        <i class="fa-solid fa-circle-check text-emerald-500 text-2xl mb-2"></i>
+                        <p class="text-xs font-bold text-slate-600">لا توجد اشتراكات متأخرة أو قريبة الانتهاء حالياً</p>
+                    </div>
+                `;
+            } else {
+                alertsContainer.innerHTML = alertSubs.map(p => {
+                    const isOverdue = p.subStatus === 'متأخر';
+                    const badgeClass = isOverdue ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700';
+                    const msg = `تحية طيبة من أكاديمية MENTALITY لكرة القدم ⚽\nولي أمر اللاعب: *${p.name}*\nنود تذكيركم بأن اشتراك اللاعب (${p.subPlan}) حالته: *${p.subStatus}* وينتهي بتاريخ: ${p.subEnd}.\nقيمة الاشتراك: ${p.subAmount} ج.م.\nنتمنى لكم دوام التوفيق!`;
+                    return `
+                        <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-bold text-sm text-navy-900">${p.name}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badgeClass}">${p.subStatus}</span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-0.5">ولي الأمر: ${p.parentName} • الانتهاء: ${p.subEnd}</p>
+                            </div>
+                            <button onclick="openWhatsApp('${p.whatsapp}', \`${msg.replace(/`/g, '')}\`)" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition">
+                                <i class="fa-brands fa-whatsapp text-sm"></i>
+                                <span>تذكير</span>
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            // Age Groups Summary
+            const ageSummary = document.getElementById('age-groups-summary');
+            const countsByYear = {};
+            appState.players.forEach(p => {
+                const y = p.birthYear || 'غير محدد';
+                countsByYear[y] = (countsByYear[y] || 0) + 1;
+            });
+            const years = Object.keys(countsByYear).sort((a, b) => Number(a) - Number(b));
+            if (years.length === 0) {
+                ageSummary.innerHTML = `<div class="col-span-full text-center py-6 text-xs font-bold text-slate-400">لم يتم تسجيل لاعبين بعد لعرض توزيع الفئات العمرية</div>`;
+            } else {
+                ageSummary.innerHTML = years.map(y => `
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-center">
+                        <span class="text-xs font-bold text-slate-500 block">مواليد ${y}</span>
+                        <span class="text-2xl font-black text-navy-900 mt-1 block">${countsByYear[y]}</span>
+                        <span class="text-[11px] font-semibold text-red-600">لاعب</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // --- 5. PLAYERS DIRECTORY & CRUD ---
+        function renderPlayers() {
+            const search = (document.getElementById('player-search')?.value || '').trim().toLowerCase();
+            const ageFilter = document.getElementById('player-filter-age')?.value || 'all';
+            const posFilter = document.getElementById('player-filter-pos')?.value || 'all';
+
+            const filtered = appState.players.filter(p => {
+                const matchSearch = !search ||
+                    (p.name && p.name.toLowerCase().includes(search)) ||
+                    (p.parentName && p.parentName.toLowerCase().includes(search)) ||
+                    (p.whatsapp && p.whatsapp.includes(search));
+                const matchAge = ageFilter === 'all' || String(p.birthYear) === String(ageFilter);
+                const matchPos = posFilter === 'all' || (p.position && p.position.includes(posFilter));
+                return matchSearch && matchAge && matchPos;
+            });
+
+            const tbody = document.getElementById('players-table-body');
+            const emptyState = document.getElementById('players-empty-state');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                tbody.innerHTML = filtered.map(p => {
+                    const checked = selectedPlayerIds.has(p.id) ? 'checked' : '';
+                    const subBadge = p.subStatus === 'مدفوع'
+                        ? 'bg-emerald-100 text-emerald-700'
+                        : p.subStatus === 'قريب الانتهاء'
+                        ? 'bg-amber-100 text-amber-700'
+                        : 'bg-rose-100 text-rose-700';
+
+                    const welcomeMsg = `أهلاً بك ولي أمر اللاعب *${p.name}* في أكاديمية *MENTALITY* لكرة القدم الخماسية ⚽🔥`;
+
+                    return `
+                        <tr class="hover:bg-slate-50/90 transition">
+                            <td class="py-3.5 px-4 text-center no-print">
+                                <input type="checkbox" ${checked} onchange="togglePlayerSelection('${p.id}', this.checked)" class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 cursor-pointer">
+                            </td>
+                            <td class="py-3.5 px-5 font-extrabold text-navy-900">${p.name}</td>
+                            <td class="py-3.5 px-4">
+                                <span class="px-2.5 py-1 rounded-lg bg-zinc-100 text-zinc-800 text-xs font-bold">مواليد ${p.birthYear}</span>
+                            </td>
+                            <td class="py-3.5 px-4 text-xs font-bold text-slate-600">${p.position}</td>
+                            <td class="py-3.5 px-4 text-xs font-semibold text-slate-700">${p.parentName}</td>
+                            <td class="py-3.5 px-4">
+                                <button onclick="openWhatsApp('${p.whatsapp}', \`${welcomeMsg}\`)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-xs font-bold transition" dir="ltr">
+                                    <i class="fa-brands fa-whatsapp text-sm"></i>
+                                    <span>${p.whatsapp}</span>
+                                </button>
+                            </td>
+                            <td class="py-3.5 px-4">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${subBadge}">${p.subStatus}</span>
+                            </td>
+                            <td class="py-3.5 px-5 text-center no-print">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <button onclick="openPlayerModal('${p.id}')" title="تعديل" class="w-8 h-8 rounded-lg bg-blue-50 hover:bg-blue-600 text-blue-600 hover:text-white transition flex items-center justify-center">
+                                        <i class="fa-solid fa-pen-to-square text-xs"></i>
+                                    </button>
+                                    <button onclick="deletePlayer('${p.id}')" title="حذف اللاعب" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white transition flex items-center justify-center">
+                                        <i class="fa-solid fa-trash text-xs"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+            updateBulkDeleteUI();
+        }
+
+        function togglePlayerSelection(id, isChecked) {
+            if (isChecked) {
+                selectedPlayerIds.add(id);
+            } else {
+                selectedPlayerIds.delete(id);
+            }
+            updateBulkDeleteUI();
+        }
+
+        function updateBulkDeleteUI() {
+            const btn = document.getElementById('bulk-delete-btn');
+            const countSpan = document.getElementById('selected-count');
+            if (!btn || !countSpan) return;
+            countSpan.textContent = selectedPlayerIds.size;
+            if (selectedPlayerIds.size > 0) {
+                btn.classList.remove('hidden');
+                btn.classList.add('inline-flex');
+            } else {
+                btn.classList.add('hidden');
+                btn.classList.remove('inline-flex');
+            }
+        }
+
+        function removePlayersFromRelatedRecords(idsSet) {
+            // Clean attendance
+            Object.keys(appState.attendance).forEach(dateKey => {
+                idsSet.forEach(id => {
+                    delete appState.attendance[dateKey][id];
+                });
+            });
+            // Clean tactical pitch positions
+            if (appState.tactics && appState.tactics.positions) {
+                Object.keys(appState.tactics.positions).forEach(slotKey => {
+                    if (idsSet.has(appState.tactics.positions[slotKey])) {
+                        delete appState.tactics.positions[slotKey];
+                    }
+                });
+            }
+        }
+
+        function deletePlayer(id) {
+            const player = appState.players.find(p => p.id === id);
+            if (!player) return;
+            showConfirm(
+                'حذف لاعب',
+                `هل أنت متأكد من حذف اللاعب "${player.name}" نهائياً من قاعدة البيانات وسجلات الحضور والتشكيلة؟`,
+                () => {
+                    const ids = new Set([id]);
+                    appState.players = appState.players.filter(p => p.id !== id);
+                    selectedPlayerIds.delete(id);
+                    removePlayersFromRelatedRecords(ids);
+                    saveState();
+                    refreshAllViews();
+                    showToast('تم حذف اللاعب بنجاح', 'success');
+                }
+            );
+        }
+
+        function deleteSelectedPlayers() {
+            if (selectedPlayerIds.size === 0) return;
+            showConfirm(
+                'حذف اللاعبين المحددين',
+                `هل أنت متأكد من حذف (${selectedPlayerIds.size}) لاعب محدد من الأكاديمية؟`,
+                () => {
+                    appState.players = appState.players.filter(p => !selectedPlayerIds.has(p.id));
+                    removePlayersFromRelatedRecords(selectedPlayerIds);
+                    selectedPlayerIds.clear();
+                    const selectAllCb = document.getElementById('select-all-players');
+                    if (selectAllCb) selectAllCb.checked = false;
+                    saveState();
+                    refreshAllViews();
+                    showToast('تم حذف اللاعبين المحددين بنجاح', 'success');
+                }
+            );
+        }
+
+        function deleteAllPlayers() {
+            if (appState.players.length === 0) {
+                showToast('قائمة اللاعبين فارغة بالفعل', 'info');
+                return;
+            }
+            showConfirm(
+                'مسح جميع اللاعبين',
+                `تحذير: سيتم مسح جميع اللاعبين المسجلين (${appState.players.length} لاعب) وتنظيف سجلاتهم بالكامل. هل تريد المتابعة؟`,
+                () => {
+                    const allIds = new Set(appState.players.map(p => p.id));
+                    appState.players = [];
+                    selectedPlayerIds.clear();
+                    removePlayersFromRelatedRecords(allIds);
+                    const selectAllCb = document.getElementById('select-all-players');
+                    if (selectAllCb) selectAllCb.checked = false;
+                    saveState();
+                    refreshAllViews();
+                    showToast('تم مسح جميع اللاعبين بنجاح', 'success');
+                }
+            );
+        }
+
+        function openPlayerModal(playerId = null) {
+            const modal = document.getElementById('player-modal');
+            const form = document.getElementById('player-form');
+            form.reset();
+
+            const today = getTodayISO();
+            const nextMonth = new Date();
+            nextMonth.setMonth(nextMonth.getMonth() + 1);
+            const nextMonthISO = nextMonth.toISOString().split('T')[0];
+
+            if (playerId) {
+                const p = appState.players.find(item => item.id === playerId);
+                if (!p) return;
+                document.getElementById('player-modal-title').textContent = 'تعديل بيانات اللاعب';
+                document.getElementById('player-id').value = p.id;
+                document.getElementById('player-name').value = p.name;
+                document.getElementById('player-birthYear').value = p.birthYear;
+                document.getElementById('player-position').value = p.position;
+                document.getElementById('player-parentName').value = p.parentName;
+                document.getElementById('player-whatsapp').value = p.whatsapp;
+                document.getElementById('player-subPlan').value = p.subPlan || 'شهري';
+                document.getElementById('player-subAmount').value = p.subAmount || 500;
+                document.getElementById('player-subStatus').value = p.subStatus || 'مدفوع';
+                document.getElementById('player-subStart').value = p.subStart || today;
+                document.getElementById('player-subEnd').value = p.subEnd || nextMonthISO;
+            } else {
+                document.getElementById('player-modal-title').textContent = 'تسجيل لاعب جديد';
+                document.getElementById('player-id').value = '';
+                document.getElementById('player-birthYear').value = '2014';
+                document.getElementById('player-subStart').value = today;
+                document.getElementById('player-subEnd').value = nextMonthISO;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePlayerModal() {
+            const modal = document.getElementById('player-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // --- 6. ATTENDANCE TRACKER ---
+        function renderAttendance() {
+            const dateInput = document.getElementById('attendance-date');
+            if (!dateInput.value) dateInput.value = getTodayISO();
+            const selectedDate = dateInput.value;
+            const ageFilter = document.getElementById('attendance-age-filter').value;
+
+            if (!appState.attendance[selectedDate]) {
+                appState.attendance[selectedDate] = {};
+            }
+            const dayRecords = appState.attendance[selectedDate];
+
+            const players = appState.players.filter(p => ageFilter === 'all' || String(p.birthYear) === String(ageFilter));
+
+            let present = 0, late = 0, absent = 0;
+            players.forEach(p => {
+                const st = dayRecords[p.id];
+                if (st === 'حاضر') present++;
+                else if (st === 'متأخر') late++;
+                else if (st === 'غائب') absent++;
+            });
+
+            document.getElementById('att-present-count').textContent = present;
+            document.getElementById('att-late-count').textContent = late;
+            document.getElementById('att-absent-count').textContent = absent;
+            const pct = players.length > 0 ? Math.round(((present + late) / players.length) * 100) : 0;
+            document.getElementById('att-percentage').textContent = `${pct}%`;
+
+            const container = document.getElementById('attendance-list');
+            if (players.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-white rounded-2xl p-10 text-center border border-slate-200/70">
+                        <p class="text-sm font-bold text-slate-600">لا يوجد لاعبين مسجلين في هذه الفئة لتحضيرهم</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = players.map(p => {
+                const status = dayRecords[p.id] || '';
+                const showNotify = status === 'غائب' || status === 'متأخر';
+                const notifyMsg = status === 'غائب'
+                    ? `تحية طيبة من أكاديمية MENTALITY لكرة القدم ⚽\nولي أمر اللاعب: *${p.name}*\nنحيطكم علماً بتغيب اللاعب عن تمرين اليوم الموافق (${selectedDate}). نرجو أن يكون المانع خيراً.`
+                    : `تحية طيبة من أكاديمية MENTALITY لكرة القدم ⚽\nولي أمر اللاعب: *${p.name}*\nنحيطكم علماً بتأخر اللاعب عن موعد تمرين اليوم الموافق (${selectedDate}).`;
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-extrabold text-sm text-navy-900">${p.name}</span>
+                                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-bold">مواليد ${p.birthYear}</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-0.5">${p.position} • ولي الأمر: ${p.parentName}</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button onclick="setAttendance('${p.id}', 'حاضر')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${status === 'حاضر' ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-emerald-50'}">حاضر</button>
+                            <button onclick="setAttendance('${p.id}', 'متأخر')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${status === 'متأخر' ? 'bg-amber-500 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-amber-50'}">متأخر</button>
+                            <button onclick="setAttendance('${p.id}', 'غائب')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${status === 'غائب' ? 'bg-rose-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-rose-50'}">غائب</button>
+                            ${showNotify ? `
+                                <button onclick="openWhatsApp('${p.whatsapp}', \`${notifyMsg.replace(/`/g, '')}\`)" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 transition">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                    <span>إبلاغ ولي الأمر</span>
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function setAttendance(playerId, status) {
+            const selectedDate = document.getElementById('attendance-date').value || getTodayISO();
+            if (!appState.attendance[selectedDate]) appState.attendance[selectedDate] = {};
+            appState.attendance[selectedDate][playerId] = status;
+            saveState();
+            renderAttendance();
+            renderDashboard();
+        }
+
+        function markAllPresent() {
+            const selectedDate = document.getElementById('attendance-date').value || getTodayISO();
+            const ageFilter = document.getElementById('attendance-age-filter').value;
+            if (!appState.attendance[selectedDate]) appState.attendance[selectedDate] = {};
+            const players = appState.players.filter(p => ageFilter === 'all' || String(p.birthYear) === String(ageFilter));
+            if (players.length === 0) return;
+            players.forEach(p => {
+                appState.attendance[selectedDate][p.id] = 'حاضر';
+            });
+            saveState();
+            renderAttendance();
+            renderDashboard();
+            showToast('تم تحضير جميع اللاعبين في القائمة', 'success');
+        }
+
+        // --- 7. SUBSCRIPTIONS & BILLING ---
+        function renderSubscriptions() {
+            const list = appState.players.filter(p => currentSubFilter === 'all' || p.subStatus === currentSubFilter);
+            const totalRev = appState.players.reduce((sum, p) => sum + (Number(p.subAmount) || 0), 0);
+            document.getElementById('total-revenue-display').textContent = `${totalRev.toLocaleString()} ج.م`;
+
+            const tbody = document.getElementById('subscriptions-table-body');
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-xs font-bold text-slate-400">لا توجد اشتراكات مطابقة للفلتر المحدد</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(p => {
+                const badgeClass = p.subStatus === 'مدفوع'
+                    ? 'bg-emerald-100 text-emerald-700'
+                    : p.subStatus === 'قريب الانتهاء'
+                    ? 'bg-amber-100 text-amber-700'
+                    : 'bg-rose-100 text-rose-700';
+
+                const reminderMsg = `تحية طيبة من أكاديمية MENTALITY لكرة القدم ⚽\nولي أمر اللاعب: *${p.name}*\nتفاصيل الاشتراك (${p.subPlan}):\n• الحالة: *${p.subStatus}*\n• تاريخ الانتهاء: ${p.subEnd}\n• قيمة التجديد: ${p.subAmount} ج.م\nشكراً لتعاونكم المستمر معنا!`;
+
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-3.5 px-5 font-extrabold text-navy-900">${p.name} <span class="text-[11px] font-semibold text-slate-400 block">مواليد ${p.birthYear}</span></td>
+                        <td class="py-3.5 px-4 text-xs font-bold text-slate-700">${p.subPlan}</td>
+                        <td class="py-3.5 px-4 text-xs text-slate-600">${p.subStart}</td>
+                        <td class="py-3.5 px-4 text-xs font-bold text-navy-900">${p.subEnd}</td>
+                        <td class="py-3.5 px-4 text-xs font-black text-emerald-700">${p.subAmount} ج.م</td>
+                        <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${badgeClass}">${p.subStatus}</span></td>
+                        <td class="py-3.5 px-5 text-center no-print">
+                            <div class="inline-flex items-center gap-2">
+                                <button onclick="renewSubscription('${p.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                                    تجديد شهر
+                                </button>
+                                <button onclick="openWhatsApp('${p.whatsapp}', \`${reminderMsg.replace(/`/g, '')}\`)" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-black text-white text-xs font-bold flex items-center gap-1.5 transition">
+                                    <i class="fa-brands fa-whatsapp text-emerald-400"></i>
+                                    <span>واتساب</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renewSubscription(playerId) {
+            const p = appState.players.find(item => item.id === playerId);
+            if (!p) return;
+            const today = getTodayISO();
+            const nextMonth = new Date();
+            nextMonth.setMonth(nextMonth.getMonth() + 1);
+            p.subStart = today;
+            p.subEnd = nextMonth.toISOString().split('T')[0];
+            p.subStatus = 'مدفوع';
+            saveState();
+            refreshAllViews();
+            showToast(`تم تجديد اشتراك اللاعب ${p.name} لمدة شهر`, 'success');
+        }
+
+        // --- 8. FUTSAL TACTICAL BOARD (5v5) & SCHEDULE ---
+        const formationsCoords = {
+            '1-2-1': [
+                { slot: 'GK', label: 'حارس (GK)', x: 50, y: 88 },
+                { slot: 'FIXO', label: 'مدافع خلفي (Fixo)', x: 50, y: 68 },
+                { slot: 'ALA_R', label: 'جناح أيمن (Ala)', x: 80, y: 46 },
+                { slot: 'ALA_L', label: 'جناح أيسر (Ala)', x: 20, y: 46 },
+                { slot: 'PIVOT', label: 'مهاجم صريح (Pivot)', x: 50, y: 20 }
+            ],
+            '2-2': [
+                { slot: 'GK', label: 'حارس (GK)', x: 50, y: 88 },
+                { slot: 'DEF_R', label: 'مدافع أيمن', x: 70, y: 64 },
+                { slot: 'DEF_L', label: 'مدافع أيسر', x: 30, y: 64 },
+                { slot: 'FWD_R', label: 'مهاجم أيمن', x: 70, y: 28 },
+                { slot: 'FWD_L', label: 'مهاجم أيسر', x: 30, y: 28 }
+            ],
+            '3-1': [
+                { slot: 'GK', label: 'حارس (GK)', x: 50, y: 88 },
+                { slot: 'MID_R', label: 'وسط أيمن', x: 78, y: 56 },
+                { slot: 'MID_C', label: 'وسط ارتكاز', x: 50, y: 62 },
+                { slot: 'MID_L', label: 'وسط أيسر', x: 22, y: 56 },
+                { slot: 'PIVOT', label: 'مهاجم محطة (Pivot)', x: 50, y: 20 }
+            ],
+            '4-0': [
+                { slot: 'GK', label: 'حارس (GK)', x: 50, y: 88 },
+                { slot: 'P1', label: 'طرف أيمن', x: 84, y: 46 },
+                { slot: 'P2', label: 'عمق أيمن', x: 62, y: 52 },
+                { slot: 'P3', label: 'عمق أيسر', x: 38, y: 52 },
+                { slot: 'P4', label: 'طرف أيسر', x: 16, y: 46 }
+            ]
+        };
+
+        function renderTactics() {
+            const formSelect = document.getElementById('formation-select');
+            const notesInput = document.getElementById('tactical-notes');
+            const currentFormation = appState.tactics.formation || '1-2-1';
+            formSelect.value = currentFormation;
+            notesInput.value = appState.tactics.notes || '';
+
+            const layer = document.getElementById('pitch-players-layer');
+            const slots = formationsCoords[currentFormation] || formationsCoords['1-2-1'];
+
+            layer.innerHTML = slots.map(s => {
+                const assignedId = appState.tactics.positions[s.slot];
+                const player = appState.players.find(p => p.id === assignedId);
+                const displayName = player ? player.name.split(' ').slice(0, 2).join(' ') : 'اختر لاعب';
+                const badgeBg = player ? 'bg-black text-white border-red-500' : 'bg-white/95 text-navy-900 border-slate-300';
+
+                return `
+                    <button onclick="openAssignModal('${s.slot}', '${s.label}')" style="left: ${s.x}%; top: ${s.y}%;" class="player-marker absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center group cursor-pointer">
+                        <div class="w-11 h-11 rounded-full ${player ? 'bg-red-600 text-white' : 'bg-zinc-900/90 text-white'} border-2 border-white shadow-lg flex items-center justify-center text-xs font-black">
+                            ${player ? '<i class="fa-solid fa-shirt"></i>' : '<i class="fa-solid fa-plus"></i>'}
+                        </div>
+                        <span class="mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold border shadow-md whitespace-nowrap ${badgeBg}">
+                            ${displayName}
+                        </span>
+                        <span class="text-[9px] font-bold text-white bg-black/60 px-1.5 rounded mt-0.5">${s.label}</span>
+                    </button>
+                `;
+            }).join('');
+
+            renderSchedule();
+        }
+
+        function openAssignModal(slotKey, slotLabel) {
+            activeAssignSlot = slotKey;
+            document.getElementById('target-pos-label').textContent = slotLabel;
+            const listEl = document.getElementById('assign-players-list');
+
+            if (appState.players.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-center text-slate-500 py-4">لا يوجد لاعبين مسجلين. قم بإضافة لاعبين أولاً من تبويب تسجيل اللاعبين.</p>`;
+            } else {
+                listEl.innerHTML = `
+                    <button onclick="assignPlayerToSlot(null)" class="w-full p-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold text-right flex items-center justify-between">
+                        <span>إفراغ هذا المركز</span>
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                    ${appState.players.map(p => `
+                        <button onclick="assignPlayerToSlot('${p.id}')" class="w-full p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-200/70 text-right flex items-center justify-between transition">
+                            <div>
+                                <span class="text-xs font-extrabold text-navy-900 block">${p.name}</span>
+                                <span class="text-[11px] text-slate-500">مواليد ${p.birthYear} • ${p.position}</span>
+                            </div>
+                            <i class="fa-solid fa-check text-emerald-600"></i>
+                        </button>
+                    `).join('')}
+                `;
+            }
+
+            const modal = document.getElementById('assign-pitch-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAssignModal() {
+            const modal = document.getElementById('assign-pitch-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeAssignSlot = null;
+        }
+
+        function assignPlayerToSlot(playerId) {
+            if (!activeAssignSlot) return;
+            if (playerId) {
+                appState.tactics.positions[activeAssignSlot] = playerId;
+            } else {
+                delete appState.tactics.positions[activeAssignSlot];
+            }
+            saveState();
+            closeAssignModal();
+            renderTactics();
+        }
+
+        function saveTacticalState() {
+            appState.tactics.formation = document.getElementById('formation-select').value;
+            appState.tactics.notes = document.getElementById('tactical-notes').value;
+            saveState();
+            showToast('تم حفظ الخطة والملاحظات التكتيكية', 'success');
+        }
+
+        function renderSchedule() {
+            const container = document.getElementById('training-schedule-list');
+            if (!appState.schedule || appState.schedule.length === 0) {
+                container.innerHTML = `
+                    <div class="p-8 text-center rounded-xl bg-slate-50 border border-slate-200/70">
+                        <i class="fa-regular fa-calendar-plus text-slate-400 text-2xl mb-2"></i>
+                        <p class="text-xs font-bold text-slate-600">لا توجد حصص تدريبية مضافة في الجدول بعد</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = appState.schedule.map(item => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-black text-white text-xs font-extrabold">${item.day}</span>
+                            <span class="text-xs font-bold text-red-600">${item.time}</span>
+                        </div>
+                        <p class="text-xs font-extrabold text-navy-900 mt-1.5">${item.age}</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5"><i class="fa-solid fa-bullseye text-emerald-600 ml-1"></i>${item.focus}</p>
+                    </div>
+                    <button onclick="deleteScheduleItem('${item.id}')" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white transition flex items-center justify-center shrink-0 no-print">
+                        <i class="fa-solid fa-trash text-xs"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function openScheduleModal() {
+            document.getElementById('schedule-form').reset();
+            const modal = document.getElementById('schedule-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeScheduleModal() {
+            const modal = document.getElementById('schedule-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function deleteScheduleItem(id) {
+            appState.schedule = appState.schedule.filter(s => s.id !== id);
+            saveState();
+            renderSchedule();
+            showToast('تم حذف الحصة من الجدول', 'info');
+        }
+
+        function shareScheduleWhatsApp() {
+            if (!appState.schedule || appState.schedule.length === 0) {
+                showToast('الجدول فارغ، أضف مواعيد أولاً للمشاركة', 'warning');
+                return;
+            }
+            const lines = appState.schedule.map(s => `• *${s.day}* (${s.time}) - ${s.age} [${s.focus}]`).join('\n');
+            const text = `📅 *جدول تمارين أكاديمية MENTALITY الأسبوعي* ⚽\n\n${lines}\n\nنرجو الالتزام بالحضور قبل الموعد بـ 15 دقيقة.`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        // --- 9. INITIALIZATION & EVENT LISTENERS ---
+        function refreshAllViews() {
+            renderDashboard();
+            renderPlayers();
+            renderAttendance();
+            renderSubscriptions();
+            renderTactics();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set current date display
+            const dateDisplay = document.getElementById('current-date-display');
+            if (dateDisplay) {
+                dateDisplay.textContent = new Date().toLocaleDateString('ar-EG', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                });
+            }
+
+            // Navigation buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+            });
+
+            // Mobile menu toggles
+            const sidebar = document.getElementById('sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
+                sidebar.classList.remove('translate-x-full');
+                backdrop.classList.remove('hidden');
+            });
+            document.getElementById('close-sidebar-btn')?.addEventListener('click', () => {
+                sidebar.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+            });
+            backdrop?.addEventListener('click', () => {
+                sidebar.classList.add('translate-x-full');
+                backdrop.classList.add('hidden');
+            });
+
+            // Player search & filters
+            document.getElementById('player-search')?.addEventListener('input', renderPlayers);
+            document.getElementById('player-filter-age')?.addEventListener('change', renderPlayers);
+            document.getElementById('player-filter-pos')?.addEventListener('change', renderPlayers);
+
+            // Select all checkbox
+            document.getElementById('select-all-players')?.addEventListener('change', (e) => {
+                const isChecked = e.target.checked;
+                if (isChecked) {
+                    appState.players.forEach(p => selectedPlayerIds.add(p.id));
+                } else {
+                    selectedPlayerIds.clear();
+                }
+                renderPlayers();
+            });
+
+            // Subscription plan auto-fill amount
+            document.getElementById('player-subPlan')?.addEventListener('change', (e) => {
+                const amtInput = document.getElementById('player-subAmount');
+                const endInput = document.getElementById('player-subEnd');
+                const startVal = document.getElementById('player-subStart').value || getTodayISO();
+                const d = new Date(startVal);
+                if (e.target.value === 'شهري') {
+                    amtInput.value = 500;
+                    d.setMonth(d.getMonth() + 1);
+                } else if (e.target.value === 'ربع سنوي') {
+                    amtInput.value = 1350;
+                    d.setMonth(d.getMonth() + 3);
+                } else if (e.target.value === 'نصف سنوي') {
+                    amtInput.value = 2500;
+                    d.setMonth(d.getMonth() + 6);
+                }
+                endInput.value = d.toISOString().split('T')[0];
+            });
+
+            // Add/Edit Player Form Submit
+            document.getElementById('player-form')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const id = document.getElementById('player-id').value;
+                const playerData = {
+                    id: id || 'pl_' + Date.now(),
+                    name: document.getElementById('player-name').value.trim(),
+                    birthYear: document.getElementById('player-birthYear').value,
+                    position: document.getElementById('player-position').value,
+                    parentName: document.getElementById('player-parentName').value.trim(),
+                    whatsapp: document.getElementById('player-whatsapp').value.trim(),
+                    subPlan: document.getElementById('player-subPlan').value,
+                    subAmount: Number(document.getElementById('player-subAmount').value) || 0,
+                    subStatus: document.getElementById('player-subStatus').value,
+                    subStart: document.getElementById('player-subStart').value,
+                    subEnd: document.getElementById('player-subEnd').value
+                };
+
+                if (id) {
+                    const idx = appState.players.findIndex(p => p.id === id);
+                    if (idx !== -1) appState.players[idx] = playerData;
+                    showToast('تم تحديث بيانات اللاعب بنجاح', 'success');
+                } else {
+                    appState.players.unshift(playerData);
+                    showToast('تم تسجيل اللاعب الجديد بنجاح', 'success');
+                }
+
+                saveState();
+                closePlayerModal();
+                refreshAllViews();
+            });
+
+            // Attendance filters
+            document.getElementById('attendance-date')?.addEventListener('change', renderAttendance);
+            document.getElementById('attendance-age-filter')?.addEventListener('change', renderAttendance);
+
+            // Subscription filter buttons
+            document.querySelectorAll('.sub-filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    currentSubFilter = btn.dataset.subfilter;
+                    document.querySelectorAll('.sub-filter-btn').forEach(b => {
+                        b.className = 'sub-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+                    });
+                    btn.className = 'sub-filter-btn px-4 py-2 rounded-xl text-xs font-bold bg-navy-900 text-white transition';
+                    renderSubscriptions();
+                });
+            });
+
+            // Formation selector
+            document.getElementById('formation-select')?.addEventListener('change', (e) => {
+                appState.tactics.formation = e.target.value;
+                saveState();
+                renderTactics();
+            });
+
+            // Schedule form submit
+            document.getElementById('schedule-form')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const newSched = {
+                    id: 'sch_' + Date.now(),
+                    day: document.getElementById('sched-day').value,
+                    time: document.getElementById('sched-time').value.trim(),
+                    age: document.getElementById('sched-age').value,
+                    focus: document.getElementById('sched-focus').value
+                };
+                appState.schedule.push(newSched);
+                saveState();
+                closeScheduleModal();
+                renderSchedule();
+                showToast('تمت إضافة الحصة التدريبية إلى الجدول', 'success');
+            });
+
+            refreshAllViews();
+        });
+    </script>
+</body>
+</html>
